@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Tic Tac Toe - Vs. Computer</title>
+<style>
+  body {
+    background-color: orange;
+    font-family: Arial, sans-serif;
+  }
+  #box {
+    max-width: 400px;
+    margin: 50px auto;
+    text-align: center;
+  }
+  header h1 {
+    margin-bottom: 20px;
+  }
+  #gameBoard {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 20px 0;
+  }
+  .tic {
+    background-color: white;
+    border: 2px solid #333;
+    font-size: 2em;
+    padding: 20px;
+    cursor: pointer;
+    user-select: none;
+  }
+  #controls {
+    margin: 20px 0;
+  }
+  #reset {
+    padding: 10px 20px;
+    font-size: 1em;
+    margin-left: 10px;
+  }
+</style>
+</head>
+<body>
+<div id="box">
+  <header>
+    <h1>SIGN TIC TAC TOE - Vs. Computer</h1>
+  </header>
+  <div id="controls">
+    <button id="playerXBtn">Play as X</button>
+    <button id="playerOBtn">Play as O</button>
+  </div>
+  <ul id="gameBoard">
+    <li class="tic" id="0">#</li>
+    <li class="tic" id="1">#</li>
+    <li class="tic" id="2">#</li>
+    <li class="tic" id="3">#</li>
+    <li class="tic" id="4">#</li>
+    <li class="tic" id="5">#</li>
+    <li class="tic" id="6">#</li>
+    <li class="tic" id="7">#</li>
+    <li class="tic" id="8">#</li>
+  </ul>
+  <button id="reset">Reset</button>
+</div>
+
+<script>
+  const cells = document.querySelectorAll('.tic');
+  const resetButton = document.getElementById('reset');
+  const playerXBtn = document.getElementById('playerXBtn');
+  const playerOBtn = document.getElementById('playerOBtn');
+
+  let currentPlayer = 'X'; // Current turn
+  let humanPlayer = 'X';   // Human's symbol
+  let aiPlayer = 'O';      // Computer's symbol
+  let gameActive = true;
+
+  // Function to check for a winner
+  function checkWin(player) {
+    const winConditions = [
+      [0,1,2], [3,4,5], [6,7,8],
+      [0,3,6], [1,4,7], [2,5,8],
+      [0,4,8], [2,4,6]
+    ];
+    return winConditions.some(condition => {
+      return condition.every(index => {
+        return cells[index].textContent === player;
+      });
+    });
+  }
+
+  // Function to check for a draw
+  function checkDraw() {
+    return [...cells].every(cell => cell.textContent !== '#');
+  }
+
+  // Function for AI move (random)
+  function aiMove() {
+    const emptyCells = [...cells].filter(c => c.textContent === '#');
+    if (emptyCells.length === 0) return;
+    const randIndex = Math.floor(Math.random() * emptyCells.length);
+    const cell = emptyCells[randIndex];
+    cell.textContent = aiPlayer;
+    if (checkWin(aiPlayer)) {
+      alert('Computer wins!');
+      gameActive = false;
+    } else if (checkDraw()) {
+      alert('It\'s a draw!');
+      gameActive = false;
+    } else {
+      currentPlayer = humanPlayer;
+    }
+  }
+
+  // Handle cell clicks
+  cells.forEach(cell => {
+    cell.addEventListener('click', () => {
+      if (!gameActive || cell.textContent !== '#') return;
+      if (currentPlayer !== humanPlayer) return;
+
+      cell.textContent = humanPlayer;
+      if (checkWin(humanPlayer)) {
+        alert('You win!');
+        gameActive = false;
+        return;
+      } else if (checkDraw()) {
+        alert('It\'s a draw!');
+        gameActive = false;
+        return;
+      }
+      currentPlayer = aiPlayer;
+      // Delay AI move for better UX
+      setTimeout(aiMove, 500);
+    });
+  });
+
+  // Reset game
+  resetButton.addEventListener('click', () => {
+    cells.forEach(cell => {
+      cell.textContent = '#';
+    });
+    gameActive = true;
+    // Default human is X, so if human chose O, switch
+    if (humanPlayer === 'O') {
+      currentPlayer = 'X';
+      setTimeout(aiMove, 500);
+    } else {
+      currentPlayer = humanPlayer;
+    }
+  });
+
+  // Player selection buttons
+  playerXBtn.addEventListener('click', () => {
+    humanPlayer = 'X';
+    aiPlayer = 'O';
+    // Reset game
+    cells.forEach(cell => { cell.textContent = '#'; });
+    gameActive = true;
+    currentPlayer = 'X';
+  });
+
+  playerOBtn.addEventListener('click', () => {
+    humanPlayer = 'O';
+    aiPlayer = 'X';
+    // Reset game
+    cells.forEach(cell => { cell.textContent = '#'; });
+    gameActive = true;
+    currentPlayer = 'X';
+    // If human is O, AI starts
+    if (currentPlayer !== humanPlayer) {
+      setTimeout(aiMove, 500);
+    }
+  });
+
+  // Initialize with human as X
+  window.onload = () => {
+    // Optional: start AI if human chose O
+  };
+</script>
+</body>
+</html>
